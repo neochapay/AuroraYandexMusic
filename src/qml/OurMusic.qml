@@ -18,7 +18,7 @@
  */
 
 import QtQuick 2.0
-import QtMultimedia
+import QtMultimedia 5.6
 import Sailfish.Silica 1.0
 import Nemo.Notifications 1.0
 import ru.neochapay.ourmusic 1.0

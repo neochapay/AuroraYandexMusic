@@ -7,6 +7,6 @@ Name=Our Music
 Name[ru]=Наша Музыка
 
 [X-Application]
-Permissions=Audio;Internet;WebView
+Permissions=Audio;Internet;UserDirs;DeviceInfo
 OrganizationName=ru.neochapay
 ApplicationName=ourmusic

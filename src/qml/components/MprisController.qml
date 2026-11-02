@@ -19,7 +19,7 @@
 
 import QtQuick 2.0
 import Amber.Mpris 1.0
-import QtMultimedia
+import QtMultimedia 5.6
 
 MprisPlayer {
     id: mprisPlayer

@@ -18,3 +18,5 @@ build-stamp
 .cproject
 .apptool/
 build/
+/aurorawave_icons_png.zip
+*.pro.user*
