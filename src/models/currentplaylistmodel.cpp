@@ -128,7 +128,7 @@ void CurrentPlayListModel::setPlaylist(Playlist *playlist)
 
 Track* CurrentPlayListModel::getTrack(int index)
 {
-    if (index < m_currentTracks.count() && index > 0) {
+    if (index >= 0 && index < m_currentTracks.count()) {
         return m_currentTracks.at(index);
     }
     return nullptr;

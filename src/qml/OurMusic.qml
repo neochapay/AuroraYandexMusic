@@ -29,6 +29,32 @@ import "components"
 ApplicationWindow {
     id: ourMusic
 
+    function playNextTrack() {
+        var nextIndex = currentPlayListModel.currentIndex + 1
+
+        console.log("Next requested")
+        console.log("Current index:", currentPlayListModel.currentIndex)
+        console.log("Tracks count:", currentPlayListModel.rowCount)
+
+        if (nextIndex >= currentPlayListModel.rowCount) {
+            console.log("No next track in playlist")
+            return
+        }
+
+        rootAudio.stop()
+        currentPlayListModel.currentIndex = nextIndex
+    }
+    Timer {
+        id: autoNextTimer
+
+        interval: 100
+        repeat: false
+
+        onTriggered: {
+            console.log("=== AUTO NEXT TIMER ===")
+            ourMusic.playNextTrack()
+        }
+    }
     property bool isMyWave: false
     property Track currentTrack;
 
@@ -133,26 +159,37 @@ ApplicationWindow {
     }
 
 
-    MainPlayer{
+    MainPlayer {
         id: mainPlayer
-        visible: currentPlayListModel.rowCount > 0 && currentPlayListModel.currentIndex != -1
+
+        visible: currentPlayListModel.rowCount > 0
+                 && currentPlayListModel.currentIndex !== -1
+
         onVisibleChanged: {
-            if(mainPlayer.visible) {
-                //ourMusic.bottomMargin = mainPlayer.height
-            } else {
-                //ourMusic.bottomMargin = 0
-            }
+            console.log("=== MAIN PLAYER ===")
+            console.log("Visible:", mainPlayer.visible)
+            console.log("Tracks count:", currentPlayListModel.rowCount)
+            console.log("Current index:", currentPlayListModel.currentIndex)
+            console.log("Player height:", mainPlayer.height)
         }
     }
 
-    MediaPlayer{
+    MediaPlayer {
         id: rootAudio
-        /*onStopped: {
-            if (rootAudio.status == MediaPlayer.EndOfMedia) {
-                feedbackSender.sendFeedback(currentPlayListModel.getCurrentTrack(), rootAudio.duration, rootAudio.position)
-                ++currentPlayListModel.currentIndex
+
+        onStatusChanged: {
+            if (status === MediaPlayer.EndOfMedia) {
+                console.log("=== TRACK FINISHED ===")
+                console.log("Finished index:",
+                            currentPlayListModel.currentIndex)
+
+                autoNextTimer.start()
             }
-        }*/
+        }
+
+        onPlaybackStateChanged: {
+            console.log("Audio playback state:", playbackState)
+        }
     }
 
     MprisController{

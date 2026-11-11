@@ -33,7 +33,10 @@ Item{
 
     Rectangle{
         id: payingStatus
-        width: parent.width*rootAudio.position/rootAudio.duration
+        width:  rootAudio.duration > 0
+                ? parent.width * Math.max(0, Math.min(1,
+                    rootAudio.position / rootAudio.duration))
+                : 0
         height: Theme.paddingSmall
         anchors{
             top: parent.top
@@ -46,8 +49,9 @@ Item{
     Rectangle{
         id: background
         anchors.fill: parent
-        color: "white"
-        opacity: 0.2
+        color: "#18181D"
+        opacity: 1.0
+        z: -1
     }
 
     Image{
