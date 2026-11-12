@@ -5,6 +5,39 @@ import QtMultimedia 5.6
 
 Rectangle{
     id: bigPlayer
+    Timer {
+        id: openQueueTimer
+
+        interval: 350
+        repeat: false
+
+        onTriggered: {
+            console.log("=== OPEN QUEUE PAGE ===")
+
+            var page = pageStack.push(
+                Qt.resolvedUrl("../pages/CurrentPlaylistPage.qml")
+            )
+
+            console.log("Queue page result:", page)
+        }
+    }
+    property var pendingInfoProperties: ({})
+
+    Timer {
+        id: openInfoTimer
+
+        interval: 350
+        repeat: false
+
+        onTriggered: {
+            console.log("=== OPEN TRACK INFO ===")
+
+            pageStack.push(
+                Qt.resolvedUrl("../pages/TrackInfoPage.qml"),
+                bigPlayer.pendingInfoProperties
+            )
+        }
+    }
     function formatTime(milliseconds) {
         if (!isFinite(milliseconds) || milliseconds < 0)
             return "0:00"
@@ -69,7 +102,14 @@ Rectangle{
         }
 
         icon.source: "image://theme/icon-m-menu?#FFFFFF"
-        //onClicked: pageStack.push(Qt.resolvedUrl("pages/CurrentPlaylistPage.qml"))
+        onClicked: {
+            console.log("=== QUEUE BUTTON CLICKED ===")
+
+            if (!openQueueTimer.running) {
+                mainPlayer.height = Theme.itemSizeLarge
+                openQueueTimer.start()
+            }
+        }
     }
 
     Image{
@@ -120,30 +160,53 @@ Rectangle{
             }
         }
 
-        Label{
+
+        Label {
             id: bigPlayerTitleLabel
-            anchors{
+
+            anchors {
                 left: bigPlayerInfoItemArtistCover.right
                 leftMargin: Theme.paddingSmall
+
+                right: bigPlayerinfoButton.left
+                rightMargin: Theme.paddingSmall
+
                 bottom: parent.verticalCenter
             }
-            width: parent.width - bigPlayerTrackCover.width - bigPlayerinfoButton.width - Theme.paddingSmall*2
+
             height: parent.height / 2
+
             color: Theme.highlightColor
             verticalAlignment: Text.AlignVCenter
+
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            wrapMode: Text.NoWrap
+            clip: true
         }
 
-        Label{
+        Label {
             id: bigPlayerArtistLabel
-            anchors{
+
+            anchors {
                 left: bigPlayerInfoItemArtistCover.right
                 leftMargin: Theme.paddingSmall
+
+                right: bigPlayerinfoButton.left
+                rightMargin: Theme.paddingSmall
+
                 top: parent.verticalCenter
             }
-            width: bigPlayerTitleLabel.width
+
             height: parent.height / 2
+
             color: Theme.primaryColor
-            verticalAlignment: Text.AlignTop
+            verticalAlignment: Text.AlignVCenter
+
+            elide: Text.ElideRight
+            maximumLineCount: 1
+            wrapMode: Text.NoWrap
+            clip: true
         }
         Item {
             id: bigPlayerProgressArea
@@ -357,6 +420,42 @@ Rectangle{
 
             icon.source: "image://theme/icon-m-about?#FFFFFF"
             //onClicked: pageStack.push(Qt.resolvedUrl("pages/AboutTrackPage.qml"))
+            onClicked: {
+                console.log("=== INFO BUTTON CLICKED ===")
+
+                var tr = currentPlayListModel.getCurrentTrack()
+
+                if (!tr)
+                    return
+
+                var artist = tr.artists && tr.artists.length > 0
+                             ? tr.artists[0] : null
+
+                var album = tr.albums && tr.albums.length > 0
+                            ? tr.albums[0] : null
+
+                bigPlayer.pendingInfoProperties = {
+                    trackTitle: tr.title || "Без названия",
+
+                    artistName: artist
+                                ? artist.name
+                                : "Не указан",
+
+                    albumName: album && album.title
+                               ? album.title
+                               : "Не указан",
+
+                    coverUrl: album && album.coverUri
+                              ? "https://" +
+                                album.coverUri.replace("%%", "400x400")
+                              : "",
+
+                    durationMs: Math.max(0, rootAudio.duration)
+                }
+
+                mainPlayer.height = Theme.itemSizeLarge
+                openInfoTimer.start()
+            }
         }
     }
 

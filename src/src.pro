@@ -75,8 +75,10 @@ DISTFILES += \
     qml/components/TrackListItemDelegate.qml \
     qml/pages/AlbumPage.qml \
     qml/pages/ArtistPage.qml \
+    qml/pages/CurrentPlaylistPage.qml \
     qml/pages/FeedPage.qml \
     qml/pages/SearchPage.qml \
+    qml/pages/TrackInfoPage.qml \
     qml/pages/UserLikedTracksPage.qml \
     qml/pages/UserPage.qml \
     qml/pages/UserPlaylistsPage.qml \

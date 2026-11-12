@@ -100,12 +100,12 @@ ListItem {
         }
     }
 
-    SvgIcon{
+    IconButton{
         id: playButton
         width: parent.height*0.6
         height: width
 
-        source: "../img/play.svg"
+        icon.source: "image://theme/icon-m-play?#FFFFFF"
 
         anchors{
             right: parent.right

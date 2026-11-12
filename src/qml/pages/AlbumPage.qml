@@ -85,13 +85,13 @@ Page {
                 topMargin: Theme.paddingMedium
             }
 
-            SvgIcon {
+            IconButton {
                 id: littlePlayerPlayButton
 
                 width: parent.height
                 height: width
                 anchors.centerIn: parent
-                source: "../img/play.svg"
+                icon.source: "image://theme/icon-l-play?#FFFFFF"
 
                 onClicked: {
                     rootAudio.stop()
