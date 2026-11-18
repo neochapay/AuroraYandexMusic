@@ -10,30 +10,12 @@ Item{
     property alias bgColor: background.color
 
 
-    Connections{
-        target: rootAudio
-        onStatusChanged: {
-            if(rootAudio.status == MediaPlayer.NoMedia) {
-                littlePlayerPlayButton.source = "../img/ban.svg"
-            }
-
-            if(rootAudio.status == MediaPlayer.Loaded) {
-                littlePlayerPlayButton.source = "../img/play.svg"
-            }
-        }
-
-        onPlaybackStateChanged: {
-            if(rootAudio.playbackState == MediaPlayer.PlayingState) {
-                littlePlayerPlayButton.source = "../img/pause.svg"
-            } else {
-                littlePlayerPlayButton.source = "../img/play.svg"
-            }
-        }
-    }
-
     Rectangle{
         id: payingStatus
-        width: parent.width*rootAudio.position/rootAudio.duration
+        width:  rootAudio.duration > 0
+                ? parent.width * Math.max(0, Math.min(1,
+                    rootAudio.position / rootAudio.duration))
+                : 0
         height: Theme.paddingSmall
         anchors{
             top: parent.top
@@ -46,8 +28,9 @@ Item{
     Rectangle{
         id: background
         anchors.fill: parent
-        color: "white"
-        opacity: 0.2
+        color: "#18181D"
+        opacity: 1.0
+        z: -1
     }
 
     Image{
@@ -110,23 +93,29 @@ Item{
     }
 
 
-    SvgIcon {
+    IconButton {
         id: littlePlayerPlayButton
 
         width: parent.height * 0.5
         height: width
+
         anchors{
             right: parent.right
             rightMargin: parent.height * 0.25
             verticalCenter: parent.verticalCenter
         }
-        source: "../img/play.svg"
 
-        onClicked: if(rootAudio.playbackState == MediaPlayer.PlayingState) {
-                       rootAudio.pause()
-                   } else {
-                       rootAudio.play()
-                   }
+        icon.source: rootAudio.playbackState === MediaPlayer.PlayingState
+            ? "image://theme/icon-m-pause?#FFFFFF"
+            : "image://theme/icon-m-play?#FFFFFF"
+
+        onClicked: {
+            if (rootAudio.playbackState == MediaPlayer.PlayingState) {
+                rootAudio.pause()
+            } else {
+                rootAudio.play()
+            }
+        }
     }
 
     Connections{
@@ -134,7 +123,7 @@ Item{
         onCurrentIndexChanged: {
             if(currentPlayListModel.rowCount > 0) {
                 var track = currentPlayListModel.getCurrentTrack();
-                if(track == null) {
+                if(track === null || track === undefined) {
                     return
                 }
 

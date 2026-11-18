@@ -30,7 +30,7 @@ ListItem {
     signal clicked();
 
     property var track
-
+    property int sourceIndex: index
     Image{
         id: trackCover
         width: parent.height*0.8
@@ -100,12 +100,12 @@ ListItem {
         }
     }
 
-    SvgIcon{
+    IconButton{
         id: playButton
         width: parent.height*0.6
         height: width
 
-        source: "../img/play.svg"
+        icon.source: "image://theme/icon-m-play?#FFFFFF"
 
         anchors{
             right: parent.right
@@ -117,9 +117,52 @@ ListItem {
         onClicked: {
             ourMusic.isMyWave = false
             rootAudio.stop()
-            currentPlayListModel.clear();
-            currentPlayListModel.push(track)
-            currentPlayListModel.currentIndex = 0
+
+            var view = trackListItemDelegate.ListView.view
+            var tracks = view ? view.model : null
+
+            var sourceCount = tracks && tracks.length !== undefined
+                              ? tracks.length : 0
+
+            console.log("=== BUILD PLAYLIST ===")
+            console.log("Source tracks:", sourceCount)
+            console.log("Clicked index:", trackListItemDelegate.sourceIndex)
+
+            currentPlayListModel.clear()
+
+            var selectedIndex = -1
+
+            if (sourceCount > 0) {
+                for (var i = 0; i < sourceCount; i++) {
+                    var candidate = tracks[i]
+
+                    if (!candidate || candidate.trackId === undefined)
+                        continue
+
+                    var before = currentPlayListModel.rowCount
+
+                    currentPlayListModel.push(candidate)
+
+                    if (i === trackListItemDelegate.sourceIndex
+                            && currentPlayListModel.rowCount > before) {
+                        selectedIndex = before
+                    }
+                }
+            }
+
+            if (selectedIndex === -1) {
+                currentPlayListModel.clear()
+                currentPlayListModel.push(track)
+
+                if (currentPlayListModel.rowCount > 0)
+                    selectedIndex = 0
+            }
+
+            if (selectedIndex >= 0)
+                currentPlayListModel.currentIndex = selectedIndex
+
+            console.log("Queue size:", currentPlayListModel.rowCount)
+            console.log("Playing index:", currentPlayListModel.currentIndex)
         }
     }
 

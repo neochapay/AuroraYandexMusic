@@ -19,39 +19,39 @@ Item {
         }
     }
 
-    SvgIcon {
+
+    IconButton {
         id: myWavePlayButton
 
-        width: parent.height/3
+        width: parent.height / 3
         height: width
         anchors.centerIn: parent
 
-        source: "../img/play.svg"
+
+        icon.source: (ourMusic.isMyWave &&
+                      rootAudio.playbackState === MediaPlayer.PlayingState)
+            ? "image://theme/icon-l-pause?#FFFFFF"
+            : "image://theme/icon-l-play?#FFFFFF"
 
         onClicked: {
-            ourMusic.isMyWave = true
-            rotor.getStationTracks();
-        }
-    }
+            if (!ourMusic.isMyWave) {
+                // Первый запуск Моей волны
+                ourMusic.isMyWave = true
+                rotor.getStationTracks()
 
-    Connections{
-        target: rootAudio
-        onStatusChanged: {
-            if(rootAudio.status == MediaPlayer.NoMedia) {
-                myWavePlayButton.source = "../img/ban.svg"
-            }
+            } else if (rootAudio.playbackState === MediaPlayer.PlayingState) {
+                // Музыка играет — ставим на паузу
+                rootAudio.pause()
 
-            if(rootAudio.status == MediaPlayer.Loaded) {
-                myWavePlayButton.source = "../img/play.svg"
-            }
-        }
+            } else if (rootAudio.playbackState === MediaPlayer.PausedState) {
+                // Музыка на паузе — продолжаем
+                rootAudio.play()
 
-        onPlaybackStateChanged: {
-            if(rootAudio.playbackState == MediaPlayer.PlayingState) {
-                myWavePlayButton.source = "../img/pause.svg"
             } else {
-                myWavePlayButton.source = "../img/play.svg"
+                // Волна выбрана, но воспроизведение не запущено
+                rotor.getStationTracks()
             }
         }
+
     }
 }

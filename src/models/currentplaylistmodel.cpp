@@ -110,25 +110,45 @@ void CurrentPlayListModel::push(Track* track)
     }
 }
 
+
 void CurrentPlayListModel::setPlaylist(Playlist *playlist)
 {
-    if(playlist == nullptr) {
+    if (playlist == nullptr) {
         return;
     }
+
     clear();
-    beginInsertRows(QModelIndex(), 0, playlist->tracks().count());
-    for(QObject* trackObject: playlist->tracks()) {
-        Track* track = reinterpret_cast<Track*>(trackObject);
-        if(track != nullptr) {
-            m_currentTracks.push_back(track);
+
+    QList<Track*> validTracks;
+
+    for (QObject* trackObject : playlist->tracks()) {
+        Track* track = qobject_cast<Track*>(trackObject);
+
+        if (track != nullptr) {
+            validTracks.append(track);
         }
     }
+
+    if (validTracks.isEmpty()) {
+        return;
+    }
+
+    beginInsertRows(
+        QModelIndex(),
+        0,
+        validTracks.count() - 1
+        );
+
+    for (Track* track : validTracks) {
+        m_currentTracks.push_back(track);
+    }
+
     endInsertRows();
 }
 
 Track* CurrentPlayListModel::getTrack(int index)
 {
-    if (index < m_currentTracks.count() && index > 0) {
+    if (index >= 0 && index < m_currentTracks.count()) {
         return m_currentTracks.at(index);
     }
     return nullptr;

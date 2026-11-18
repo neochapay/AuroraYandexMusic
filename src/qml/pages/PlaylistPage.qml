@@ -61,17 +61,31 @@ Page {
                 top: header.bottom
             }
 
-            SvgIcon{
+
+            IconButton {
                 id: playPlaylistButtonIcon
-                width: height
+
+                width: Theme.itemSizeLarge
                 height: parent.height
-                source: "../img/play.svg"
+
                 anchors.centerIn: parent
 
+                icon.source: "image://theme/icon-l-play?#FFFFFF"
+
                 onClicked: {
+                    console.log("PLAY FULL PLAYLIST")
+
                     ourMusic.isMyWave = false
+                    rootAudio.stop()
+
                     currentPlayListModel.setPlaylist(playlistPage.playlist)
-                    currentPlayListModel.currentIndex = 0
+
+                    console.log("Playlist tracks:",
+                                currentPlayListModel.rowCount)
+
+                    if (currentPlayListModel.rowCount > 0) {
+                        currentPlayListModel.currentIndex = 0
+                    }
                 }
             }
         }

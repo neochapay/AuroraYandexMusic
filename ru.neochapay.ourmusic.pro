@@ -9,3 +9,7 @@ OTHER_FILES += \
     rpm/*.spec
 
 CONFIG += ordered
+
+DISTFILES += \
+    src/qml/pages/CurrentPlaylistPage.qml \
+    src/qml/pages/TrackInfoPage.qml

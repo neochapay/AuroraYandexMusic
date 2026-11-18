@@ -10,7 +10,7 @@ Item {
     height: Theme.itemSizeLarge
     anchors{
         bottom: parent.bottom
-        bottomMargin: -Theme.itemSizeLarge
+        bottomMargin: 0
     }
     z: 99
 
@@ -33,7 +33,7 @@ Item {
     BigPlayer{
         id: bigPlayer
         width: parent.width
-        height: mainPlayer.parent.height + Theme.itemSizeLarge
+        height: parent.height
         visible: !littlePlayer.visible
         anchors{
             bottom: parent.bottom
